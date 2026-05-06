@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-clone" style="color: var(--secondary);"></i> Duplicate Detection Intelligence</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Heuristic analysis for identifying double-reported incidents and related crime clusters</p>
+        </div>
+    </div>
+
+    {% if not clusters %}
+    <div class="card glass" style="text-align: center; padding: 60px;">
+        <div style="font-size: 4rem; color: var(--accent-green); margin-bottom: 20px;">
+            <i class="fas fa-check-circle"></i>
+        </div>
+        <h3>No Duplicate Clusters Detected</h3>
+        <p style="color: var(--text-muted);">The database is currently optimized. All active complaints appear to be unique.</p>
+    </div>
+    {% else %}
+    
+    <div style="margin-bottom: 30px;">
+        <div class="alert alert-info">
+            <i class="fas fa-info-circle"></i> Found <strong>{{ clusters|length }}</strong> potential duplicate cluster(s) requiring administrator review.
+        </div>
+    </div>
+
+    {% for cluster in clusters %}
+    <div class="card glass" style="margin-bottom: 30px; border-left: 5px solid var(--secondary);">
+        <div class="row">
+            <!-- Primary Complaint -->
+            <div class="col-md-5" style="border-right: 1px solid var(--border-color); padding: 20px;">
+                <h5 style="color: var(--secondary); margin-bottom: 15px; font-weight: 700;">Primary Incident</h5>
+                <div style="background: rgba(15, 23, 42, 0.05); padding: 15px; border-radius: 12px;">
+                    <h4 style="font-size: 1.1rem; margin-bottom: 10px;">{{ cluster.original.title }}</h4>
+                    <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 15px;">
+                        <i class="fas fa-map-marker-alt"></i> {{ cluster.original.location }}<br>
+                        <i class="fas fa-calendar"></i> {{ cluster.original.created_at[:16] }}
+                    </p>
+                    <div class="badge badge-pending">{{ cluster.original.status }}</div>
+                    <a href="{{ url_for('public.case_details', complaint_id=cluster.original.id) }}" class="btn btn-sm btn-outline-primary" style="margin-top: 15px; display: block; text-align: center;">View Full Dossier</a>
+                </div>
+            </div>
+
+            <!-- Potential Duplicates -->
+            <div class="col-md-7" style="padding: 20px;">
+                <h5 style="color: var(--accent-red); margin-bottom: 15px; font-weight: 700;">Potential Matches</h5>
+                <div style="display: flex; flex-direction: column; gap: 15px;">
+                    {% for duplicate in cluster.duplicates %}
+                    <div style="border: 1px solid var(--border-color); padding: 15px; border-radius: 12px; display: flex; justify-content: space-between; align-items: center;">
+                        <div style="flex: 1;">
+                            <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                                <h6 style="margin: 0; font-weight: 700;">{{ duplicate.title }}</h6>
+                                <span class="badge" style="background: rgba(16, 185, 129, 0.1); color: var(--accent-green); font-size: 0.75rem;">
+                                    {{ duplicate.similarity_score }}% Match
+                                </span>
+                            </div>
+                            <p style="font-size: 0.8rem; color: var(--text-muted); margin: 0;">
+                                <i class="fas fa-map-marker-alt"></i> {{ duplicate.location }} | 
+                                <i class="fas fa-clock"></i> {{ duplicate.created_at[:16] }}
+                            </p>
+                        </div>
+                        <div style="display: flex; gap: 8px;">
+                            <a href="{{ url_for('public.case_details', complaint_id=duplicate.complaint_id) }}" class="btn btn-sm btn-outline-secondary" title="View Details"><i class="fas fa-eye"></i></a>
+                            <form action="{{ url_for('admin.admin_mark_duplicate', original_id=cluster.original.id, duplicate_id=duplicate.complaint_id) }}" method="POST">
+                                <button type="submit" class="btn btn-sm btn-danger" title="Mark as Duplicate"><i class="fas fa-link"></i> Link</button>
+                            </form>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+    {% endif %}
+</div>
+{% endblock %}

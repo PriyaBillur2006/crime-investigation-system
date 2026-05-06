@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px;">
+        <h2><i class="fas fa-file-signature"></i> Pending FIR Approvals</h2>
+    </div>
+
+    <div class="card glass">
+        {% if firs %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>FIR ID</th>
+                        <th>Incident Case #</th>
+                        <th>Filed By</th>
+                        <th>Description</th>
+                        <th>Section/Act</th>
+                        <th>Date Filed</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for fir in firs %}
+                    <tr>
+                        <td>#{{ fir.id }}</td>
+                        <td><a href="{{ url_for('public.case_details', complaint_id=fir.complaint_id) }}" style="color: var(--secondary);">#{{ fir.complaint_id }} - {{ fir.title }}</a></td>
+                        <td>{{ fir.officer_name }}</td>
+                        <td>{{ fir.description[:50] }}...</td>
+                        <td><span class="badge badge-high">{{ fir.section_act }}</span></td>
+                        <td>{{ fir.filed_at[:10] }}</td>
+                        <td>
+                            <form method="POST" action="{{ url_for('authority.approve_fir', fir_id=fir.id) }}">
+                                <button class="btn btn-primary" type="submit" style="padding: 5px 10px; font-size: 0.8rem;"><i class="fas fa-check"></i> Approve</button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="color: var(--text-muted); text-align: center; padding: 20px;">No FIR currently pending approval.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

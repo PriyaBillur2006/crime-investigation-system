@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-file-export" style="color: var(--accent-red);"></i> Senior Officer Report</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">DYSP Reporting: Submit division status reports to Superintendent Command</p>
+        </div>
+        <div>
+            <a href="{{ url_for('authority.authority_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+    </div>
+
+    <div class="card glass" style="max-width: 800px; margin: 0 auto;">
+        <h3 style="margin-bottom: 20px;">Generate Intelligence & Status Report</h3>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">This report will be securely transmitted to the DSP/SP level command for strategic review.</p>
+        
+        <form method="POST" action="{{ url_for('authority.dysp_senior_report') }}">
+            <div class="form-group">
+                <label>Report Type</label>
+                <select name="report_type" class="form-control">
+                    <option>Weekly Division Status</option>
+                    <option>Critical Incident Summary</option>
+                    <option>Resource Request</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Executive Summary / Details</label>
+                <textarea name="report_text" class="form-control" rows="8" required placeholder="Enter detailed tactical and operational updates..."></textarea>
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%; font-weight: bold; margin-top: 15px;"><i class="fas fa-paper-plane"></i> Transmit to Senior Command</button>
+        </form>
+    </div>
+</div>
+{% endblock %}

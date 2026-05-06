@@ -1,0 +1,102 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-gavel" style="color: var(--secondary);"></i> Strategic Oversight</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">High-level case distribution and authorization portal</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="window.print()"><i class="fas fa-file-invoice"></i> Audit Report</button>
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <div class="card glass stat-card" style="border-left: 4px solid var(--accent-yellow);">
+            <div class="icon" style="color: var(--accent-yellow);"><i class="fas fa-file-signature"></i></div>
+            <div class="value">{{ pending_firs }}</div>
+            <div class="label">FIR Pending Approval</div>
+            <div style="margin-top: 20px;">
+                <a href="{{ url_for('authority.pending_firs') }}" class="btn btn-primary" style="width: 100%;">Review Pending FIR</a>
+            </div>
+            <div class="icon-bg"><i class="fas fa-stamp"></i></div>
+        </div>
+        <div class="card glass stat-card" style="border-left: 4px solid var(--accent-red);">
+            <div class="icon" style="color: var(--accent-red);"><i class="fas fa-exclamation-triangle"></i></div>
+            <div class="value">{{ suspicious_count }}</div>
+            <div class="label">High-Suspicion Alerts</div>
+            <div style="margin-top: 20px;">
+                <p style="font-size: 0.7rem; color: var(--text-muted);">Neural risk detection (>60%).</p>
+            </div>
+            <div class="icon-bg"><i class="fas fa-biohazard"></i></div>
+        </div>
+        <div class="card glass stat-card" style="border-left: 4px solid var(--secondary);">
+            <div class="icon"><i class="fas fa-shield-alt"></i></div>
+            <div class="value">{{ total_complaints }}</div>
+            <div class="label">Total System Incidents</div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-secondary" style="width: 100%;" onclick="document.getElementById('caseAssignment').scrollIntoView({behavior: 'smooth'});">Manual Dispatch</button>
+            </div>
+            <div class="icon-bg"><i class="fas fa-globe"></i></div>
+        </div>
+    </div>
+
+    <div class="card glass" id="caseAssignment" style="border-top: 4px solid var(--primary);">
+        <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
+            <i class="fas fa-paper-plane" style="color: var(--primary);"></i> Case Deployment Matrix
+        </h3>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Directly assign unhandled incidents to field units and set operational priority.</p>
+        
+        <form method="POST" action="{{ url_for('authority.assign_case') }}" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; align-items: flex-end;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Target Case ID</label>
+                <input type="number" name="complaint_id" class="form-control" required placeholder="Enter ID #">
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Designated Officer</label>
+                <select name="officer_id" class="form-control" required>
+                    <option value="">Select Personnel</option>
+                    {% for officer in police_officers %}
+                    <option value="{{ officer.id }}">{{ officer.full_name }} [{{ officer.location }}]</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group" style="margin-bottom: 0;">
+                <label>Operational Priority</label>
+                <select name="priority_level" class="form-control">
+                    <option value="Low">Priority 3 (Routine)</option>
+                    <option value="Medium" selected>Priority 2 (Standard)</option>
+                    <option value="High">Priority 1 (Critical)</option>
+                </select>
+            </div>
+            <button type="submit" class="btn btn-primary" style="height: 52px; font-weight: 700;">Issue Directive</button>
+        </form>
+    </div>
+
+    <div class="card glass">
+        <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
+            <i class="fas fa-map-marked-alt" style="color: var(--secondary);"></i> Geographic Incident Distribution
+        </h3>
+        <div id="map" style="border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden;"></div>
+    </div>
+
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var map = L.map('map').setView([40.7128, -74.0060], 12);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        attribution: '&copy; OpenStreetMap contributors'
+    }).addTo(map);
+
+    var circle = L.circle([40.7200, -74.0100], {
+        color: '#EF4444',
+        fillColor: '#EF4444',
+        fillOpacity: 0.3,
+        radius: 800
+    }).addTo(map);
+    circle.bindPopup("<b>Critical Sector 4</b><br>Pattern detected: High frequency of property crime.");
+</script>
+{% endblock %}

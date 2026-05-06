@@ -1,0 +1,48 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px;">
+        <h2><i class="fas fa-users"></i> User Administration</h2>
+    </div>
+
+    <div class="card glass">
+        <h3>System Personnel & Citizens</h3>
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>ID</th>
+                        <th>Username</th>
+                        <th>Role</th>
+                        <th>Full Name</th>
+                        <th>Location</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for user in users %}
+                    <tr>
+                        <td>{{ user.id }}</td>
+                        <td>{{ user.username }}</td>
+                        <td>
+                            {% if user.role == 'admin' %}<span class="badge badge-high">Admin</span>
+                            {% elif user.role == 'authority' %}<span class="badge badge-high">Authority</span>
+                            {% elif user.role == 'dysp' %}<span class="badge badge-high">DYSP</span>
+                            {% elif user.role == 'dsp' %}<span class="badge badge-high">DSP</span>
+                            {% elif user.role == 'police' %}<span class="badge badge-investigating">Police</span>
+                            {% else %}<span class="badge badge-pending">Public</span>{% endif %}
+                        </td>
+                        <td>{{ user.full_name }}</td>
+                        <td>{{ user.location }}</td>
+                        <td>
+                            <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;" onclick="alert('Feature locked.')">Edit</button>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

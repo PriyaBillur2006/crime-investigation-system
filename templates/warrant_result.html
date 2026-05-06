@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="fade-in" style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card glass" style="max-width: 600px; width: 100%; text-align: center; padding: 50px; border-top: 10px solid {% if has_warrant %}var(--accent-red){% else %}var(--accent-green){% endif %};">
+        
+        <div id="scanningUI">
+            <div class="spinner" style="width: 80px; height: 80px; border: 5px solid var(--border-color); border-top-color: var(--secondary); border-radius: 50%; margin: 0 auto 30px; animation: spin 1s linear infinite;"></div>
+            <h2 style="font-weight: 800;">Verifying Judicial Status...</h2>
+            <p style="color: var(--text-muted);">Querying Central Warrant Repository and Interpol Database...</p>
+        </div>
+
+        <div id="resultUI" style="display: none;">
+            {% if has_warrant %}
+                <div style="font-size: 5rem; color: var(--accent-red); margin-bottom: 20px;">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h1 style="font-weight: 900; color: var(--accent-red); letter-spacing: -1px; margin-bottom: 10px;">ACTIVE WARRANT FOUND</h1>
+                <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">An active bench warrant for <strong>{{ suspect.name }}</strong> has been identified in the system.</p>
+                
+                <div style="background: rgba(220, 38, 38, 0.05); border: 2px dashed var(--accent-red); padding: 20px; border-radius: 12px; margin-bottom: 30px; text-align: left;">
+                    <h5 style="color: var(--accent-red); margin-bottom: 10px;"><i class="fas fa-gavel"></i> Warrant Details</h5>
+                    <ul style="list-style: none; padding: 0; margin: 0; font-size: 0.9rem;">
+                        <li><strong>Type:</strong> Non-Bailable Arrest Warrant</li>
+                        <li><strong>Issued By:</strong> High Court (District A)</li>
+                        <li><strong>Offense:</strong> {{ suspect.crime_history[:50] }}...</li>
+                    </ul>
+                </div>
+
+                <div style="display: flex; gap: 15px;">
+                    <button class="btn btn-danger" style="flex: 1;" onclick="alert('Digital arrest alert broadcasted to nearby units!')"><i class="fas fa-broadcast-tower"></i> Broadcast Alert</button>
+                    <a href="{{ url_for('police.suspect_details', suspect_id=suspect.id) }}" class="btn btn-secondary" style="flex: 1;">Back to Profile</a>
+                </div>
+            {% else %}
+                <div style="font-size: 5rem; color: var(--accent-green); margin-bottom: 20px;">
+                    <i class="fas fa-check-shield"></i>
+                </div>
+                <h1 style="font-weight: 900; color: var(--accent-green); letter-spacing: -1px; margin-bottom: 10px;">NO ACTIVE WARRANTS</h1>
+                <p style="font-size: 1.2rem; color: var(--text-muted); margin-bottom: 30px;">No outstanding warrants found for <strong>{{ suspect.name }}</strong> in the current jurisdiction.</p>
+                
+                <a href="{{ url_for('police.suspect_details', suspect_id=suspect.id) }}" class="btn btn-primary" style="width: 100%;">Return to Dossier</a>
+            {% endif %}
+        </div>
+    </div>
+</div>
+
+<style>
+    @keyframes spin {
+        to { transform: rotate(360deg); }
+    }
+</style>
+
+<script>
+    // Simulate the transition from scanning to result for dramatic effect
+    setTimeout(() => {
+        document.getElementById('scanningUI').style.display = 'none';
+        document.getElementById('resultUI').style.display = 'block';
+    }, 1000);
+</script>
+{% endblock %}

@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-chart-pie" style="color: var(--secondary);"></i> Command Center</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">System-wide intelligence and analytics overview</p>
+        </div>
+        <div style="display: flex; gap: 10px;">
+            <button class="btn btn-secondary" onclick="exportCSV()"><i class="fas fa-file-csv"></i> Export Logs</button>
+            <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print Report</button>
+        </div>
+    </div>
+
+    <div class="grid-3">
+        <div class="card glass stat-card" style="border-left: 4px solid var(--primary);">
+            <div class="icon"><i class="fas fa-folder-open"></i></div>
+            <div class="value">{{ total_complaints }}</div>
+            <div class="label">Total Incidents</div>
+            <div class="icon-bg"><i class="fas fa-shield-alt"></i></div>
+        </div>
+        <div class="card glass stat-card" style="border-left: 4px solid var(--accent-green);">
+            <div class="icon" style="color: var(--accent-green);"><i class="fas fa-check-double"></i></div>
+            <div class="value">{{ solved_cases }}</div>
+            <div class="label">Resolved Cases</div>
+            <div class="icon-bg"><i class="fas fa-check-circle"></i></div>
+        </div>
+        <div class="card glass stat-card" style="border-left: 4px solid var(--secondary);">
+            <div class="icon" style="color: var(--secondary);"><i class="fas fa-user-shield"></i></div>
+            <div class="value">{{ total_police }}</div>
+            <div class="label">Active Personnel</div>
+            <div class="icon-bg"><i class="fas fa-users"></i></div>
+        </div>
+    </div>
+
+    <div class="grid-2">
+        <div class="card glass">
+            <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 30px;">
+                <i class="fas fa-chart-line" style="color: var(--secondary);"></i> Crime Distribution
+            </h3>
+            <div style="height: 300px; display: flex; align-items: center; justify-content: center;">
+                <canvas id="crimeChart"></canvas>
+            </div>
+        </div>
+        <div class="card glass">
+            <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                <i class="fas fa-clock" style="color: var(--primary);"></i> Recent Operations
+            </h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Case</th>
+                            <th>Category</th>
+                            <th>Status</th>
+                            <th>Timeline</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for crime in recent_crimes %}
+                        <tr>
+                            <td style="font-weight: 600; color: var(--primary);">{{ crime.title[:20] }}{% if crime.title|length > 20 %}...{% endif %}</td>
+                            <td>{{ crime.category_name }}</td>
+                            <td>
+                                {% if crime.status == 'Pending' %}<span class="badge badge-pending">Pending</span>
+                                {% elif crime.status == 'Investigating' %}<span class="badge badge-investigating">Active</span>
+                                {% else %}<span class="badge badge-solved">Solved</span>{% endif %}
+                            </td>
+                            <td style="color: var(--text-muted); font-size: 0.85rem;">{{ crime.created_at[:10] }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            <div style="margin-top: 25px; text-align: center;">
+                <a href="{{ url_for('police.view_complaints') }}" style="color: var(--secondary); text-decoration: none; font-weight: 700; font-size: 0.9rem;">View Global Incident Ledger <i class="fas fa-arrow-right"></i></a>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    const ctx = document.getElementById('crimeChart').getContext('2d');
+    new Chart(ctx, {
+        type: 'doughnut',
+        data: {
+            labels: ['Theft', 'Cyber Crime', 'Assault', 'Fraud', 'Others'],
+            datasets: [{
+                data: [35, 25, 20, 15, 5],
+                backgroundColor: [
+                    '#0F172A',
+                    '#3B82F6',
+                    '#10B981',
+                    '#F59E0B',
+                    '#64748B'
+                ],
+                borderWidth: 0,
+                hoverOffset: 15
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: { 
+                    position: 'bottom',
+                    labels: {
+                        usePointStyle: true,
+                        padding: 20,
+                        font: { size: 12, weight: '600' }
+                    }
+                }
+            },
+            cutout: '70%'
+        }
+    });
+
+    function exportCSV() {
+        alert("Preparing encrypted CSV export package...");
+    }
+</script>
+{% endblock %}

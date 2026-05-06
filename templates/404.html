@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block auth_content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card glass" style="width: 100%; max-width: 450px; padding: 40px; text-align: center;">
+        <i class="fas fa-exclamation-triangle" style="font-size: 4rem; color: var(--accent-red); margin-bottom: 20px;"></i>
+        <h2 style="color: var(--primary); margin-bottom: 10px;">404 - Area Not Found</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">The sector or file you are trying to access does not exist in our intelligence database.</p>
+        <a href="{{ url_for('auth.index') }}" class="btn btn-primary"><i class="fas fa-home"></i> Return to Command Hub</a>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px;">
+        <h2><i class="fas fa-file-signature"></i> Draft First Information Report (FIR)</h2>
+    </div>
+
+    <div class="card glass" style="max-width: 800px; margin: 0 auto;">
+        <h3 style="margin-bottom: 20px; color: var(--secondary);">Linked Case ID: #{{ complaint_id }}</h3>
+        <form method="POST" action="{{ url_for('police.create_fir', complaint_id=complaint_id) }}">
+            <div class="form-group">
+                <label>FIR Description & Officer Remarks</label>
+                <textarea name="description" class="form-control" rows="6" required placeholder="Detailed official remarks regarding the incident..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Applicable Section/Act (Penal Code)</label>
+                <input type="text" name="section_act" class="form-control" required placeholder="e.g. Section 378 (Theft)">
+            </div>
+            <div style="display: flex; gap: 15px; margin-top: 20px;">
+                <button type="submit" class="btn btn-danger"><i class="fas fa-gavel"></i> Lodge Official FIR</button>
+                <a href="{{ url_for('public.case_details', complaint_id=complaint_id) }}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+</div>
+{% endblock %}

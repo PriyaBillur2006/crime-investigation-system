@@ -1,0 +1,86 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-user-circle" style="color: var(--secondary);"></i> Citizen Dashboard</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Manage your reports and stay updated on neighborhood safety</p>
+        </div>
+        <div>
+            <a href="{{ url_for('public.file_complaint') }}" class="btn btn-primary"><i class="fas fa-plus"></i> Submit New Report</a>
+        </div>
+    </div>
+
+    <div class="card glass" style="border-top: 4px solid var(--secondary);">
+        <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
+            <i class="fas fa-folder-open" style="color: var(--primary);"></i> My Incident Reports
+        </h3>
+        {% if my_complaints %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Report ID</th>
+                        <th>Incident Title</th>
+                        <th>Status</th>
+                        <th>Timeline</th>
+                        <th>Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for complaint in my_complaints %}
+                    <tr>
+                        <td style="font-family: monospace; font-weight: 700;">#{{ complaint.id }}</td>
+                        <td style="font-weight: 600;">{{ complaint.title[:30] }}{% if complaint.title|length > 30 %}...{% endif %}</td>
+                        <td>
+                            {% if complaint.status == 'Pending' %}<span class="badge badge-pending">Review Pending</span>
+                            {% elif complaint.status == 'Investigating' %}<span class="badge badge-investigating">Active Investigation</span>
+                            {% elif complaint.status == 'Rejected' %}<span class="badge badge-high">Rejected</span>
+                            {% else %}<span class="badge badge-solved">Resolved</span>{% endif %}
+                        </td>
+                        <td style="color: var(--text-muted); font-size: 0.85rem;">{{ complaint.created_at[:10] }}</td>
+                        <td>
+                            <a href="{{ url_for('public.case_details', complaint_id=complaint.id) }}" class="btn btn-secondary" style="padding: 6px 15px; font-size: 0.8rem;">View Progress</a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div style="text-align: center; padding: 60px 20px;">
+            <div style="width: 80px; height: 80px; background: rgba(59, 130, 246, 0.05); border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 20px;">
+                <i class="fas fa-file-invoice" style="font-size: 2.5rem; color: var(--text-muted); opacity: 0.5;"></i>
+            </div>
+            <p style="color: var(--text-muted); font-size: 1.1rem;">You haven't filed any reports yet. Your community safety starts with you.</p>
+            <a href="{{ url_for('public.file_complaint') }}" class="btn btn-primary" style="margin-top: 25px;">File Your First Report</a>
+        </div>
+        {% endif %}
+    </div>
+
+    <div class="card glass">
+        <h3 style="display: flex; align-items: center; gap: 10px; margin-bottom: 25px;">
+            <i class="fas fa-map-marked-alt" style="color: var(--secondary);"></i> Local Safety Map
+        </h3>
+        <p style="color: var(--text-muted); margin-bottom: 20px;">Real-time visualization of verified incidents in your sector.</p>
+        <div id="map" style="border-radius: 16px; border: 1px solid var(--border-color); overflow: hidden;"></div>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    var map = L.map('map').setView([40.7128, -74.0060], 13);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+    
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            var lat = position.coords.latitude;
+            var lng = position.coords.longitude;
+            map.setView([lat, lng], 14);
+            L.marker([lat, lng]).addTo(map).bindPopup("<b>Security Node</b><br>Your current verified location.").openPopup();
+        });
+    }
+</script>
+{% endblock %}

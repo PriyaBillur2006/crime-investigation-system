@@ -1,0 +1,77 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div style="text-align: center; margin-bottom: 40px;">
+        <h2 style="font-size: 2.5rem; font-weight: 800; color: var(--primary); margin-bottom: 10px;"><i class="fas fa-bolt" style="color: var(--accent-red);"></i> Ghost Protocol</h2>
+        <p style="color: var(--text-muted);">Instant Anonymous Intelligence Dispatch</p>
+    </div>
+
+    <div class="card glass" style="max-width: 900px; margin: 0 auto; padding: 40px; border-top: 4px solid var(--accent-red);">
+        <div style="background: rgba(239, 68, 68, 0.05); padding: 15px; border-radius: 10px; margin-bottom: 30px; display: flex; align-items: center; gap: 15px; border: 1px solid rgba(239, 68, 68, 0.1);">
+            <i class="fas fa-user-shield" style="font-size: 1.5rem; color: var(--accent-red);"></i>
+            <p style="color: var(--accent-red); font-weight: 600; font-size: 0.95rem;">Operational Security: Your identity is completely shielded. No personal metadata is stored.</p>
+        </div>
+        
+        <form method="POST" action="{{ url_for('public.quick_report') }}" enctype="multipart/form-data">
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Incident Classification</label>
+                    <select name="category_id" class="form-control" required>
+                        {% for cat in categories %}
+                        <option value="{{ cat.id }}">{{ cat.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label>Operation Title</label>
+                    <input type="text" name="title" class="form-control" required placeholder="e.g. Unusual Activity Sector 7">
+                </div>
+            </div>
+            
+            <div class="form-group">
+                <label>Intelligence Details</label>
+                <textarea name="description" class="form-control" rows="5" required placeholder="Provide a comprehensive breakdown of the incident..."></textarea>
+            </div>
+            
+            <div class="grid-2">
+                <div class="form-group">
+                    <label>Geographic Sector</label>
+                    <input type="text" name="location" class="form-control" required placeholder="e.g. Near West Gate Metro">
+                </div>
+                <div class="form-group">
+                    <label>Timestamp</label>
+                    <input type="text" name="incident_time" class="form-control" required placeholder="e.g. Approx. 10 minutes ago">
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label>Visual Evidence (Optional)</label>
+                <input type="file" name="evidence_image" class="form-control" accept="image/*,video/*" style="font-size: 0.9rem;">
+            </div>
+
+            <input type="hidden" name="lat" id="lat">
+            <input type="hidden" name="lng" id="lng">
+
+            <button type="submit" class="btn btn-danger" style="width: 100%; font-size: 1.1rem; padding: 18px; font-weight: 800; text-transform: uppercase; letter-spacing: 1px;">
+                <i class="fas fa-satellite-dish"></i> Transmit Intelligence
+            </button>
+        </form>
+    </div>
+</div>
+{% endblock %}
+
+{% block auth_content %}
+    {{ self.content() }}
+{% endblock %}
+
+{% block extra_js %}
+<script>
+    if ("geolocation" in navigator) {
+        navigator.geolocation.getCurrentPosition(function(position) {
+            document.getElementById('lat').value = position.coords.latitude;
+            document.getElementById('lng').value = position.coords.longitude;
+        });
+    }
+</script>
+{% endblock %}

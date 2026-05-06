@@ -1,0 +1,84 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-user-secret" style="color: var(--accent-red);"></i> Wanted Suspects Database</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">Tactical intelligence on high-risk individuals and active warrants</p>
+        </div>
+        <div style="max-width: 300px; width: 100%;">
+            <div class="form-group" style="margin-bottom: 0;">
+                <input type="text" id="suspectSearch" class="form-control" placeholder="Search Alias or Name..." style="background: rgba(255,255,255,0.5);">
+            </div>
+        </div>
+    </div>
+
+    <div class="grid-3" id="suspectGrid">
+        {% for suspect in suspects %}
+        <div class="card glass suspect-card" data-name="{{ suspect.name|lower }} {{ suspect.alias|lower }}">
+            <div style="position: relative; margin-bottom: 20px;">
+                <div style="width: 100%; height: 200px; background: #cbd5e1; border-radius: 12px; overflow: hidden; display: flex; align-items: center; justify-content: center;">
+                    {% if suspect.image_url %}
+                        <img src="{{ suspect.image_url }}" alt="{{ suspect.name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                    {% else %}
+                        <i class="fas fa-user" style="font-size: 4rem; color: #94a3b8;"></i>
+                    {% endif %}
+                </div>
+                <div style="position: absolute; top: 10px; right: 10px;">
+                    {% if suspect.risk_level == 'Critical' %}
+                        <span class="badge" style="background: var(--accent-red); color: #fff; box-shadow: 0 0 10px var(--accent-red);">CRITICAL RISK</span>
+                    {% elif suspect.risk_level == 'High' %}
+                        <span class="badge" style="background: #f97316; color: #fff;">HIGH RISK</span>
+                    {% elif suspect.risk_level == 'Medium' %}
+                        <span class="badge" style="background: var(--accent-yellow); color: #000;">MEDIUM RISK</span>
+                    {% else %}
+                        <span class="badge" style="background: var(--accent-green); color: #fff;">LOW RISK</span>
+                    {% endif %}
+                </div>
+            </div>
+
+            <h3 style="margin-bottom: 5px;">{{ suspect.name }}</h3>
+            <p style="color: var(--secondary); font-weight: 700; font-size: 0.9rem; margin-bottom: 15px;">"{{ suspect.alias }}"</p>
+            
+            <div style="background: rgba(15, 23, 42, 0.03); padding: 12px; border-radius: 8px; margin-bottom: 15px;">
+                <p style="font-size: 0.8rem; margin-bottom: 8px;"><strong><i class="fas fa-history"></i> History:</strong><br>{{ suspect.crime_history[:80] }}...</p>
+                <p style="font-size: 0.8rem; margin: 0; color: var(--text-muted);">
+                    <strong><i class="fas fa-map-marker-alt"></i> Last Seen:</strong> {{ suspect.last_seen }}
+                </p>
+            </div>
+
+            <a href="{{ url_for('police.suspect_details', suspect_id=suspect.id) }}" class="btn btn-primary" style="width: 100%;">View Full Profile</a>
+        </div>
+        {% endfor %}
+    </div>
+</div>
+
+<style>
+    .suspect-card {
+        transition: transform 0.3s ease, box-shadow 0.3s ease;
+        border: 1px solid transparent;
+    }
+    .suspect-card:hover {
+        transform: translateY(-5px);
+        border-color: var(--secondary);
+        box-shadow: 0 10px 25px rgba(0,0,0,0.1);
+    }
+</style>
+
+<script>
+    document.getElementById('suspectSearch').addEventListener('input', function(e) {
+        const term = e.target.value.toLowerCase();
+        const cards = document.querySelectorAll('.suspect-card');
+        
+        cards.forEach(card => {
+            const content = card.getAttribute('data-name');
+            if (content.includes(term)) {
+                card.style.display = 'block';
+            } else {
+                card.style.display = 'none';
+            }
+        });
+    });
+</script>
+{% endblock %}

@@ -1,0 +1,12 @@
+{% extends 'base.html' %}
+
+{% block auth_content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card glass" style="width: 100%; max-width: 450px; padding: 40px; text-align: center;">
+        <i class="fas fa-server" style="font-size: 4rem; color: var(--accent-yellow); margin-bottom: 20px;"></i>
+        <h2 style="color: var(--primary); margin-bottom: 10px;">500 - System Fault</h2>
+        <p style="color: var(--text-muted); margin-bottom: 25px;">An internal server error occurred. Our engineers have been alerted.</p>
+        <a href="{{ url_for('auth.index') }}" class="btn btn-secondary"><i class="fas fa-undo"></i> Try Again</a>
+    </div>
+</div>
+{% endblock %}

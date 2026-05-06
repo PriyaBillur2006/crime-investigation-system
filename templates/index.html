@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+
+{% block content %}
+<section class="hero animate-fade-in" style="padding: 120px 0; text-align: center; position: relative;">
+    <div class="hero-glow" style="top: 10%; left: 15%;"></div>
+    <div class="hero-glow" style="bottom: 10%; right: 15%; background: radial-gradient(circle, rgba(139, 92, 246, 0.1), transparent 70%);"></div>
+    
+    <div class="hero-content" style="max-width: 900px; margin: 0 auto; position: relative; z-index: 2;">
+        <div class="floating" style="display: inline-flex; align-items: center; gap: 0.8rem; background: rgba(255, 255, 255, 0.5); backdrop-filter: blur(10px); border: 1px solid var(--border-color); padding: 0.8rem 1.8rem; border-radius: 999px; margin-bottom: 2.5rem; box-shadow: var(--shadow-sm);">
+            <span style="width: 10px; height: 10px; background: var(--accent-green); border-radius: 50%; box-shadow: 0 0 15px var(--accent-green);"></span>
+            <span style="font-size: 0.8rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.1em; color: var(--secondary);">Next-Gen Justice Infrastructure</span>
+        </div>
+        <h1 style="font-size: 5rem; line-height: 1; margin-bottom: 2rem; color: var(--primary); font-weight: 900; letter-spacing: -3px; background: linear-gradient(to bottom, var(--primary), #475569); -webkit-background-clip: text; -webkit-text-fill-color: transparent;">Advanced Security <br> Intelligence</h1>
+        <p style="font-size: 1.4rem; color: var(--text-muted); margin-bottom: 3.5rem; max-width: 700px; margin-left: auto; margin-right: auto; font-weight: 500;">A secure, neural-enabled ecosystem for crime reporting, investigation management, and tactical forensics. Engineered for the future of law enforcement.</p>
+        <div style="display: flex; justify-content: center; gap: 25px;">
+            <a href="{{ url_for('public.quick_report') }}" class="btn btn-primary" style="padding: 18px 45px; font-size: 1.1rem; border-radius: 20px;">
+                <i class="fa-solid fa-bolt"></i> Quick Report
+            </a>
+            <a href="{{ url_for('auth.login') }}" class="btn btn-secondary" style="padding: 18px 45px; font-size: 1.1rem; border-radius: 20px;">
+                <i class="fa-solid fa-shield-halved"></i> Authorized Portal
+            </a>
+        </div>
+    </div>
+</section>
+
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 30px; margin-bottom: 100px;">
+    <div class="card glass">
+        <div style="width: 60px; height: 60px; background: rgba(59, 130, 246, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 1.5rem; color: var(--secondary);">
+            <i class="fa-solid fa-user-secret"></i>
+        </div>
+        <h3>Anonymous Reporting</h3>
+        <p style="color: var(--text-muted);">Securely transmit intelligence without revealing your identity. Our encrypted tunnel ensures citizen safety first.</p>
+        <a href="{{ url_for('public.quick_report') }}" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 25px; color: var(--secondary); text-decoration: none; font-weight: 700;">File Report <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="card glass">
+        <div style="width: 60px; height: 60px; background: rgba(15, 23, 42, 0.05); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 1.5rem; color: var(--primary);">
+            <i class="fa-solid fa-tower-broadcast"></i>
+        </div>
+        <h3>Live Investigation Tracking</h3>
+        <p style="color: var(--text-muted);">Real-time mission updates for field officers and command centers. Integrated case timeline for 100% transparency.</p>
+        <a href="{{ url_for('auth.login') }}" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 25px; color: var(--primary); text-decoration: none; font-weight: 700;">Authorized Access <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+
+    <div class="card glass">
+        <div style="width: 60px; height: 60px; background: rgba(16, 185, 129, 0.1); border-radius: 16px; display: flex; align-items: center; justify-content: center; margin-bottom: 25px; font-size: 1.5rem; color: var(--accent-green);">
+            <i class="fa-solid fa-microchip"></i>
+        </div>
+        <h3>Advanced AI Analytics</h3>
+        <p style="color: var(--text-muted);">Predictive crime mapping and biometric analysis tools to assist authorities in rapid incident resolution and pattern detection.</p>
+        <a href="{{ url_for('auth.login') }}" style="display: inline-flex; align-items: center; gap: 8px; margin-top: 25px; color: var(--accent-green); text-decoration: none; font-weight: 700;">Launch Core <i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+</div>
+
+<section style="background: var(--primary); border-radius: 32px; padding: 80px 40px; color: #fff; text-align: center; margin-bottom: 100px; position: relative; overflow: hidden;">
+    <div style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: radial-gradient(circle at 50% 50%, rgba(59, 130, 246, 0.15), transparent 70%); pointer-events: none;"></div>
+    <div style="position: relative; z-index: 1;">
+        <h2 style="font-size: 2.5rem; font-weight: 800; margin-bottom: 20px;">Protecting the Digital Frontier</h2>
+        <p style="color: #94a3b8; max-width: 700px; margin: 0 auto 40px; font-size: 1.1rem;">Join thousands of officers and citizens working together to build a safer society through technology-driven justice.</p>
+        <div style="display: flex; justify-content: center; gap: 40px;">
+            <div>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--secondary);">99.9%</div>
+                <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Uptime SLA</div>
+            </div>
+            <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+            <div>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--secondary);">256-bit</div>
+                <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Encryption</div>
+            </div>
+            <div style="width: 1px; background: rgba(255,255,255,0.1);"></div>
+            <div>
+                <div style="font-size: 2.5rem; font-weight: 800; color: var(--secondary);">Instant</div>
+                <div style="font-size: 0.8rem; text-transform: uppercase; letter-spacing: 1px; color: #64748b; font-weight: 700;">Response</div>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}
+
+{% block auth_content %}
+    {{ self.content() }}
+{% endblock %}

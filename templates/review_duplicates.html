@@ -1,0 +1,133 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="container mt-5">
+    <div class="row">
+        <div class="col-md-10 mx-auto">
+            <div class="card">
+                <div class="card-header bg-warning text-dark">
+                    <h4 class="mb-0">⚠️ Duplicate Complaint Detection</h4>
+                </div>
+                <div class="card-body">
+                    <div class="alert alert-warning">
+                        <strong>Attention!</strong> We found {{ similar_complaints|length }} similar complaint(s) that may be related to your report. 
+                        Please review them below before confirming your complaint.
+                    </div>
+                    
+                    <!-- Your Complaint Summary -->
+                    <div class="card mb-4 border-info">
+                        <div class="card-header bg-info text-white">
+                            <h5 class="mb-0">Your Complaint</h5>
+                        </div>
+                        <div class="card-body">
+                            <div class="row">
+                                <div class="col-md-6">
+                                    <p><strong>Title:</strong> {{ pending_complaint.title }}</p>
+                                    <p><strong>Category:</strong> {{ pending_complaint.category_id }}</p>
+                                    <p><strong>Location:</strong> {{ pending_complaint.location }}</p>
+                                </div>
+                                <div class="col-md-6">
+                                    <p><strong>Priority:</strong> {{ pending_complaint.priority }}</p>
+                                    <p><strong>Description:</strong><br>{{ pending_complaint.description[:200] }}...</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Similar Complaints -->
+                    {% if similar_complaints %}
+                        <h5 class="mt-4 mb-3">Similar Complaints Found:</h5>
+                        <div class="accordion" id="accordionComplaints">
+                            {% for complaint in similar_complaints %}
+                                {% set i = loop.index0 %}
+                                <div class="accordion-item">
+                                    <h2 class="accordion-header" id="heading{{ i }}">
+                                        <button class="accordion-button {% if i > 0 %}collapsed{% endif %}" type="button" 
+                                                data-bs-toggle="collapse" data-bs-target="#collapse{{ i }}" 
+                                                aria-expanded="{% if i == 0 %}true{% else %}false{% endif %}" 
+                                                aria-controls="collapse{{ i }}">
+                                            <strong class="me-3">{{ complaint.title }}</strong>
+                                            <span class="badge bg-success" style="font-size: 0.85rem;">
+                                                {{ complaint.similarity_score }}% Match
+                                            </span>
+                                        </button>
+                                    </h2>
+                                    <div id="collapse{{ i }}" class="accordion-collapse collapse {% if i == 0 %}show{% endif %}" 
+                                         aria-labelledby="heading{{ i }}" data-bs-parent="#accordionComplaints">
+                                        <div class="accordion-body">
+                                            <div class="row">
+                                                <div class="col-md-6">
+                                                    <p><strong>Location:</strong> {{ complaint.location }}</p>
+                                                    <p><strong>Status:</strong> 
+                                                        <span class="badge bg-{{ 'success' if complaint.status == 'Solved' else 'warning' if complaint.status == 'Investigating' else 'secondary' }}">
+                                                            {{ complaint.status }}
+                                                        </span>
+                                                    </p>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <p><strong>Filed On:</strong> {{ complaint.created_at }}</p>
+                                                    <p><strong>Similarity Score:</strong> {{ complaint.similarity_score }}%</p>
+                                                </div>
+                                            </div>
+                                            <p><strong>Comparison:</strong> This complaint is {{ complaint.similarity_score }}% similar to your report based on title and location.</p>
+                                        </div>
+                                    </div>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+                    
+                    <!-- Action Buttons -->
+                    <div class="mt-4 d-flex gap-2">
+                        <form method="POST" action="{{ url_for('public.confirm_complaint') }}" style="flex: 1;">
+                            <button type="submit" class="btn btn-primary w-100">
+                                <i class="bi bi-check-circle"></i> Confirm and File Complaint
+                            </button>
+                        </form>
+                        <form method="GET" action="{{ url_for('public.public_dashboard') }}" style="flex: 1;">
+                            <button type="submit" class="btn btn-secondary w-100">
+                                <i class="bi bi-x-circle"></i> Cancel
+                            </button>
+                        </form>
+                    </div>
+                    
+                    <!-- Info Box -->
+                    <div class="alert alert-info mt-4">
+                        <strong>ℹ️ Why is this important?</strong><br>
+                        Reviewing similar complaints helps us:
+                        <ul class="mb-0 mt-2">
+                            <li>Prevent duplicate investigations</li>
+                            <li>Track patterns and trends in reported crimes</li>
+                            <li>Improve resource allocation</li>
+                            <li>Cross-reference evidence and witnesses</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .card {
+        border-radius: 10px;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+    }
+    
+    .accordion-button:not(.collapsed) {
+        background-color: #e7f3ff;
+        color: #0066cc;
+    }
+    
+    .accordion-button:focus {
+        box-shadow: 0 0 0 0.25rem rgba(13, 110, 253, 0.25);
+    }
+    
+    .badge {
+        font-size: 0.85rem;
+        padding: 0.5rem 0.75rem;
+    }
+</style>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+{% endblock %}

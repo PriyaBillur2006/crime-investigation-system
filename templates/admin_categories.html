@@ -1,0 +1,44 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px;">
+        <h2><i class="fas fa-tags"></i> Category Management</h2>
+    </div>
+
+    <div class="grid-2">
+        <div class="card glass">
+            <h3>Add New Category</h3>
+            <form method="POST" action="{{ url_for('admin.manage_categories') }}" style="margin-top: 20px;">
+                <div class="form-group">
+                    <label>Category Name</label>
+                    <input type="text" name="name" class="form-control" required placeholder="e.g. Organized Crime">
+                </div>
+                <button type="submit" class="btn btn-primary"><i class="fas fa-plus"></i> Add Category</button>
+            </form>
+        </div>
+
+        <div class="card glass">
+            <h3>Existing Categories</h3>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Category Name</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for cat in categories %}
+                        <tr>
+                            <td>{{ cat.id }}</td>
+                            <td>{{ cat.name }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crime Investigation System</title>
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Leaflet CSS for Maps -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    
+    <!-- Custom Styles -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    {% if session.get('user_id') %}
+    <!-- Sidebar for Logged in Users -->
+    <nav class="sidebar glass">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-shield-alt"></i> CIS Portal</h2>
+        </div>
+        <ul class="nav-links">
+            {% if session.get('role') == 'admin' %}
+                <li><a href="{{ url_for('admin.admin_dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('admin.manage_categories') }}"><i class="fas fa-tags"></i> Categories</a></li>
+                <li><a href="{{ url_for('admin.manage_users') }}"><i class="fas fa-users"></i> Users</a></li>
+                <li><a href="{{ url_for('admin.duplicate_detection') }}"><i class="fas fa-clone"></i> Duplicate Detection</a></li>
+                <li><a href="{{ url_for('admin.activity_logs') }}"><i class="fas fa-history"></i> Activity Logs</a></li>
+            {% elif session.get('role') == 'police' %}
+                <li><a href="{{ url_for('police.police_dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('police.view_complaints') }}"><i class="fas fa-list"></i> All Cases</a></li>
+                <li><a href="{{ url_for('police.view_suspects') }}"><i class="fas fa-user-secret"></i> Wanted Database</a></li>
+            {% elif session.get('role') in ['authority', 'dsp', 'dysp'] %}
+                <li><a href="{{ url_for('authority.authority_dashboard') }}"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="{{ url_for('authority.pending_firs') }}"><i class="fas fa-file-signature"></i> Pending FIR</a></li>
+                {% if session.get('role') == 'dsp' %}
+                <li><a href="{{ url_for('authority.dsp_deployment') }}"><i class="fas fa-globe-asia"></i> Strategic Deployment</a></li>
+                <li><a href="{{ url_for('authority.dsp_intel') }}"><i class="fas fa-satellite-dish"></i> Tactical Intel</a></li>
+                {% endif %}
+                {% if session.get('role') == 'dysp' %}
+                <li><a href="{{ url_for('authority.dysp_supervision') }}"><i class="fas fa-clipboard-check"></i> Case Supervision</a></li>
+                <li><a href="{{ url_for('authority.dysp_senior_report') }}"><i class="fas fa-file-export"></i> Senior Reports</a></li>
+                {% endif %}
+            {% elif session.get('role') == 'public' %}
+                <li><a href="{{ url_for('public.public_dashboard') }}"><i class="fas fa-home"></i> My Reports</a></li>
+                <li><a href="{{ url_for('public.file_complaint') }}"><i class="fas fa-plus-circle"></i> File Complaint</a></li>
+                <li><a href="{{ url_for('public.public_profile') }}"><i class="fas fa-user"></i> Profile</a></li>
+            {% endif %}
+            <li style="margin-top: auto;"><a href="{{ url_for('auth.logout') }}" style="color: var(--accent-red);"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+        </ul>
+    </nav>
+    
+    <main class="main-content">
+        <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+            <div>
+                <h3>Welcome, {{ session.get('full_name') }} <span class="badge badge-high">{{ session.get('role') }}</span></h3>
+            </div>
+            <div>
+                <span id="datetime" style="color: var(--text-muted); font-size: 0.9rem;"></span>
+            </div>
+        </div>
+        
+        <!-- Flash Messages -->
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="alert alert-{{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </main>
+
+    {% else %}
+    <!-- Guest Layout (Header, Main, Footer) -->
+    <div style="width: 100%; min-height: 100vh; display: flex; flex-direction: column;">
+        <header class="guest-header">
+            <div class="guest-header-container">
+                <a href="{{ url_for('auth.index') }}" style="text-decoration: none; display: flex; align-items: center; gap: 10px;">
+                    <i class="fas fa-shield-alt" style="font-size: 1.5rem; color: var(--secondary);"></i>
+                    <h2 style="font-size: 1.3rem; font-weight: 800; color: var(--primary);">CIS Portal</h2>
+                </a>
+                <nav>
+                    <ul class="guest-nav">
+                        <li><a href="{{ url_for('auth.index') }}">Home</a></li>
+                        <li><a href="{{ url_for('public.quick_report') }}">Report</a></li>
+                        <li><a href="{{ url_for('auth.login') }}" class="btn btn-primary" style="padding: 8px 20px; color: #fff;">Login</a></li>
+                    </ul>
+                </nav>
+            </div>
+        </header>
+
+        <main style="flex: 1; padding-top: 80px; width: 100%; display: flex; flex-direction: column; align-items: center;">
+            <div style="width: 100%; max-width: 1200px; padding: 40px 20px;">
+                <!-- Flash Messages -->
+                {% with messages = get_flashed_messages(with_categories=true) %}
+                    {% if messages %}
+                        {% for category, message in messages %}
+                            <div class="alert alert-{{ category }}">
+                                {{ message }}
+                            </div>
+                        {% endfor %}
+                    {% endif %}
+                {% endwith %}
+                
+                {% block auth_content %}{% endblock %}
+            </div>
+        </main>
+
+        <footer class="guest-footer">
+            <div class="footer-container">
+                <div class="footer-section">
+                    <div style="display: flex; align-items: center; gap: 10px; margin-bottom: 20px;">
+                        <i class="fas fa-shield-alt" style="font-size: 1.5rem; color: var(--secondary);"></i>
+                        <h2 style="font-size: 1.3rem; font-weight: 800; color: #fff;">CIS Portal</h2>
+                    </div>
+                    <p>Advanced digital infrastructure for modern law enforcement and public safety. Empowering citizens through transparency and rapid response.</p>
+                </div>
+                <div class="footer-section">
+                    <h4>Quick Links</h4>
+                    <ul class="footer-links">
+                        <li><a href="{{ url_for('auth.index') }}">Home</a></li>
+                        <li><a href="{{ url_for('public.quick_report') }}">Quick Report</a></li>
+                        <li><a href="{{ url_for('auth.login') }}">Authorized Login</a></li>
+                        <li><a href="{{ url_for('auth.register') }}">Citizen Registration</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Resources</h4>
+                    <ul class="footer-links">
+                        <li><a href="#">Privacy Policy</a></li>
+                        <li><a href="#">Terms of Service</a></li>
+                        <li><a href="#">Public API</a></li>
+                    </ul>
+                </div>
+                <div class="footer-section">
+                    <h4>Contact</h4>
+                    <ul class="footer-links">
+                        <li><a href="mailto:support@cis.gov"><i class="fas fa-envelope"></i> support@cis.gov</a></li>
+                        <li><a href="tel:+1234567890"><i class="fas fa-phone"></i> +1 (234) 567-890</a></li>
+                        <li><p style="margin-top: 10px;">HQ: 123 Justice Way, Capital City</p></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <p>&copy; 2024 Crime Investigation System. All rights reserved. Secure Government Infrastructure.</p>
+            </div>
+        </footer>
+    </div>
+    {% endif %}
+
+    <!-- Scripts -->
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    
+    <script>
+        // Real-time clock update
+        function updateTime() {
+            const now = new Date();
+            const el = document.getElementById('datetime');
+            if(el) el.innerText = now.toLocaleString();
+        }
+        setInterval(updateTime, 1000);
+        updateTime();
+    </script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block content %}
+<div class="fade-in">
+    <div class="navbar glass" style="margin-bottom: 25px; display: flex; justify-content: space-between; align-items: center;">
+        <div>
+            <h2 style="font-weight: 800;"><i class="fas fa-globe-asia" style="color: var(--accent-green);"></i> Strategic Deployment Matrix</h2>
+            <p style="color: var(--text-muted); font-size: 0.85rem;">DSP Command: Monitor personnel deployment and active operational loads</p>
+        </div>
+        <div>
+            <a href="{{ url_for('authority.authority_dashboard') }}" class="btn btn-secondary"><i class="fas fa-arrow-left"></i> Back</a>
+        </div>
+    </div>
+
+    <div class="card glass">
+        <h3 style="margin-bottom: 20px;">Active Police Personnel Deployment</h3>
+        
+        {% if officers %}
+        <div class="table-responsive">
+            <table class="table">
+                <thead>
+                    <tr>
+                        <th>Officer ID</th>
+                        <th>Full Name</th>
+                        <th>Batch Number</th>
+                        <th>Deployed Location</th>
+                        <th>Current Operational Load (Active Cases)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for officer in officers %}
+                    <tr>
+                        <td><strong>#{{ officer.id }}</strong></td>
+                        <td>{{ officer.full_name }}</td>
+                        <td>{{ officer.batch_number or 'N/A' }}</td>
+                        <td>{{ officer.location }}</td>
+                        <td>
+                            {% if officer.active_cases > 3 %}
+                                <span class="badge badge-high" style="font-size: 1rem;">{{ officer.active_cases }}</span>
+                            {% elif officer.active_cases > 0 %}
+                                <span class="badge badge-pending" style="font-size: 1rem;">{{ officer.active_cases }}</span>
+                            {% else %}
+                                <span class="badge badge-solved" style="font-size: 1rem;">0</span>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p style="text-align: center; color: var(--text-muted); padding: 30px;">No active police personnel deployed.</p>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}
